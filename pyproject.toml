@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Automated portrait photography technique article generator & Agent Skill powered by PoseWear and Narra-Image."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "AGPL-3.0-only" }
 keywords = ["photography", "ai-agent", "skill", "posewear", "narra-image", "wechat", "content-automation"]
 dependencies = []
 

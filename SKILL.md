@@ -1,7 +1,7 @@
 ---
 name: shotcraft
 description: 自动策划、选材、生图并撰写高颜值人像与摄影技巧图文攻略（微信公众号图集/长文、小红书）。当用户要求生成摄影拍照姿势教程、人像写真攻略、穿搭场景布光技巧文章，或希望联动 PoseWear 参考图库、Female Portrait Director 导演优化与 Narra-Image 批量产出 6~9 张连贯示范组图及配文时使用。
-license: MIT
+license: AGPL-3.0
 ---
 
 # ShotCraft · 自动化摄影技巧图文生产 Skill

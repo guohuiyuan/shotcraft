@@ -121,4 +121,4 @@ PYTHONPATH=src python -m shotcraft series --recipe examples/cafe-burgundy-knit/r
 
 ## License
 
-MIT（仅限本仓库自有代码与模板；第三方依赖与上游素材请遵循各自许可协议）。
+AGPL-3.0（详见 [`LICENSE`](LICENSE)；第三方依赖与上游素材请遵循各自许可协议）。
