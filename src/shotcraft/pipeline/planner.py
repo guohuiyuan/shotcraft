@@ -35,8 +35,14 @@ def _make_slug(topic: str) -> str:
 FLIRTY_LINE_POOLS: dict[str, list[str]] = {
     "gufeng": [
         "师兄，刀剑无眼 小心咯～",
+        "小狐狸只是想助你，成为天下的王~",
         "公子，看路呀，别光顾着看我～",
         "这局算你输了，拿什么赔我？",
+    ],
+    "sweet": [
+        "水灵灵的小妹妹～又仙又甜",
+        "这么甜，不打算多看两眼呀～",
+        "今天心情超好，分你一半甜～",
     ],
     "cool": [
         "放心吧，我嘎嘎保护你！",
@@ -50,20 +56,22 @@ FLIRTY_LINE_POOLS: dict[str, list[str]] = {
         "坐过来点，位置给你留好啦～",
     ],
     "default": [
+        "放心吧，我嘎嘎保护你！",
+        "水灵灵的小妹妹～又仙又甜",
         "怎么，又被我迷住了？",
         "别光顾着看，过来帮我拿包呀～",
-        "放心吧，我嘎嘎保护你！",
-        "今天心情不错，准你靠近一点～",
         "喂，偷拍被我抓到了哦～",
     ],
 }
 
 
 def generate_flirty_line(scene_short: str, mood_phrase: str = "") -> str:
-    """Generate a short, punchy second-person in-character hook line (no verbose scene/outfit stuffing)."""
+    """Generate a short, punchy hook line (in-character dialogue or crisp praise, zero verbose details)."""
     text = f"{scene_short} {mood_phrase}".lower()
-    if any(k in text for k in ("古风", "仙侠", "汉服", "师兄", "侠", "唐", "宋")):
+    if any(k in text for k in ("古风", "仙侠", "汉服", "师兄", "侠", "狐", "唐", "宋")):
         pool = FLIRTY_LINE_POOLS["gufeng"]
+    elif any(k in text for k in ("甜", "清纯", "仙", "少女", "初恋", "温柔")):
+        pool = FLIRTY_LINE_POOLS["sweet"]
     elif any(k in text for k in ("御姐", "清冷", "酷", "冷艳", "港风", "街头")):
         pool = FLIRTY_LINE_POOLS["cool"]
     elif any(k in text for k in ("咖啡", "茶", "午后", "法式", "慵懒")):
