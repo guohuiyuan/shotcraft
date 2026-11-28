@@ -20,6 +20,7 @@ from shotcraft.adapters.posewear import (
 from shotcraft.models import PoseShot, PrepGuide, ReferenceAsset, ShotBrief
 from shotcraft.pipeline.board import render_reference_board
 from shotcraft.pipeline.director import optimize_prompt_with_director
+from shotcraft.pipeline.planner import generate_flirty_line
 from shotcraft.pipeline.publisher import export_bundle
 
 
@@ -49,6 +50,7 @@ class SeriesRecipe:
     prep: PrepGuide
     shooting_tips: str
     tags: list[str]
+    flirty_line: str = ""
     portrait_local_path: str = ""
     portrait_key: str = ""
     portrait_label: str = "上传人像参考"
@@ -220,6 +222,7 @@ def run_series(
         scene_short=recipe.scene_short,
         mood_phrase=recipe.mood_phrase,
         aspect_ratio=recipe.aspect_ratio,
+        flirty_line=recipe.flirty_line.strip() or generate_flirty_line(recipe.scene_short, recipe.mood_phrase),
         intro_hook=recipe.intro_hook,
         prep=recipe.prep,
         locked_assets=locked_assets,

@@ -67,6 +67,7 @@ class ShotBrief:
     scene_short: str
     mood_phrase: str
     aspect_ratio: str = "3:4"
+    flirty_line: str = ""
     intro_hook: str = ""
     prep: PrepGuide = field(
         default_factory=lambda: PrepGuide(

@@ -32,12 +32,30 @@ def _make_slug(topic: str) -> str:
     return f"{prefix}-{ascii_part[:24]}-{digest}" if ascii_part else f"{prefix}-shoot-{digest}"
 
 
+FLIRTY_LINE_TEMPLATES = [
+    "本来只是想拍{scene}的光影，结果快门一按，全偏心给了你。",
+    "{scene}的风和光线都刚好，但我最想留住的，是你看镜头的那一秒。",
+    "别问怎么拍出氛围感了，你在{scene}站着，连光都会忍不住往你身上靠。",
+    "听说{scene}很出片，其实不是地方好看，是你站在那里，我就移不开眼。",
+    "相机很诚实，在{scene}按了一百次快门，偏心对焦的永远只有你。",
+    "今天的{scene}有柔光、有微风，还有让人一眼心动、根本藏不住喜欢的你。",
+]
+
+
+def generate_flirty_line(scene_short: str, mood_phrase: str = "") -> str:
+    """Generate one tasteful, scene-matched flirty headline/caption line."""
+    scene = scene_short.strip() or "窗边"
+    template = random.choice(FLIRTY_LINE_TEMPLATES)
+    return template.format(scene=scene, mood=mood_phrase)
+
+
 def create_placeholder_brief(topic: str, shot_count: int | None = None) -> ShotBrief:
     """Build a structured ShotBrief skeleton (defaults to random 6–9 shots)."""
     resolved_count = shot_count if shot_count is not None else random.randint(DEFAULT_SHOT_COUNT_MIN, DEFAULT_SHOT_COUNT_MAX)
     parts = [p.strip() for p in re.split(r"[｜|]", topic) if p.strip()]
     scene_short = parts[0] if parts else topic
     mood_phrase = parts[1] if len(parts) > 1 else "自然有情绪的氛围感人像"
+    flirty_line = generate_flirty_line(scene_short, mood_phrase)
 
     shots = [
         PoseShot(
@@ -58,6 +76,7 @@ def create_placeholder_brief(topic: str, shot_count: int | None = None) -> ShotB
         title=topic,
         scene_short=scene_short,
         mood_phrase=mood_phrase,
+        flirty_line=flirty_line,
         intro_hook=f"太爱{scene_short}独有的氛围感，光线柔和干净，普通人也能轻松拍出故事感。",
         prep=PrepGuide(
             location=f"围绕「{scene_short}」选择背景干净、有自然前景或纵深层次的普通场地。",

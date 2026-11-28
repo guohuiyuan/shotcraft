@@ -7,6 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from shotcraft.models import ShotBrief
+from shotcraft.pipeline.planner import generate_flirty_line
 
 DEFAULT_TEMPLATES_DIR = Path(__file__).resolve().parents[3] / "templates"
 
@@ -22,8 +23,10 @@ def _jinja_env(templates_dir: Path = DEFAULT_TEMPLATES_DIR) -> Environment:
 
 def _brief_context(brief: ShotBrief) -> dict[str, object]:
     walkthrough = "；".join(f"图{shot.index}（{shot.framing}）{shot.summary}" for shot in brief.shots)
+    flirty_line = brief.flirty_line.strip() or generate_flirty_line(brief.scene_short, brief.mood_phrase)
     return {
         "title": brief.title,
+        "flirty_line": flirty_line,
         "scene_short": brief.scene_short,
         "mood_phrase": brief.mood_phrase,
         "intro_hook": brief.intro_hook,

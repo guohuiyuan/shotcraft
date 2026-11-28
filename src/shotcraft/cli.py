@@ -261,6 +261,7 @@ def _run_series_cmd(args: argparse.Namespace) -> int:
         title=raw["title"],
         scene_short=raw["scene_short"],
         mood_phrase=raw["mood_phrase"],
+        flirty_line=raw.get("flirty_line", ""),
         intro_hook=raw["intro_hook"],
         prep=prep,
         shooting_tips=raw["shooting_tips"],
