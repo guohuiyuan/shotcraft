@@ -67,7 +67,7 @@ license: MIT
 - `prompts/shot_01.txt` ~ `shot_0N.txt`（每张图的导演优化提示词与参考图清单）
 - `wechat-album.md`（微信公众号图集 / 小绿书）
 - `wechat-article.md`（微信公众号图文长文，含逐张配图混排）
-- `xiaohongshu.md`（小红书精简图文版）
+- `xiaohongshu.md`（小红书精简图文版，**正文严格控制在 1000 字以内，建议 450~700 字可直接粘贴发布**）
 - `manifest.json` & `generation_results.json`（完整溯源记录）
 
 ## 写作与生成红线

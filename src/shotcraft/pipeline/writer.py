@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
@@ -10,6 +11,7 @@ from shotcraft.models import ShotBrief
 from shotcraft.pipeline.planner import generate_flirty_line
 
 DEFAULT_TEMPLATES_DIR = Path(__file__).resolve().parents[3] / "templates"
+XIAOHONGSHU_HARD_LIMIT = 950  # Safe margin under Xiaohongshu's 1000-char body cap
 
 
 def _jinja_env(templates_dir: Path = DEFAULT_TEMPLATES_DIR) -> Environment:
@@ -19,6 +21,19 @@ def _jinja_env(templates_dir: Path = DEFAULT_TEMPLATES_DIR) -> Environment:
         trim_blocks=False,
         lstrip_blocks=False,
     )
+
+
+def _trim_sentence(text: str, max_chars: int) -> str:
+    """Condense Chinese/English text cleanly to <= max_chars without awkward mid-clause cuts."""
+    clean = " ".join(str(text or "").split()).strip()
+    if len(clean) <= max_chars:
+        return clean
+    window = clean[:max_chars]
+    for sep in ("。", "；", "！", "，", "、"):
+        pos = window.rfind(sep)
+        if pos >= max(10, int(max_chars * 0.55)):
+            return window[:pos].rstrip("，、；")
+    return window.rstrip("，、；。") + "…"
 
 
 def _brief_context(brief: ShotBrief) -> dict[str, object]:
@@ -39,6 +54,36 @@ def _brief_context(brief: ShotBrief) -> dict[str, object]:
         "shooting_tips": brief.shooting_tips,
         "outro_cta": brief.outro_cta,
         "tags": brief.tags,
+    }
+
+
+def _xhs_context(brief: ShotBrief, *, shot_limit: int = 38, prep_limit: int = 44, tips_limit: int = 90) -> dict[str, object]:
+    flirty_line = brief.flirty_line.strip() or generate_flirty_line(brief.scene_short, brief.mood_phrase)
+    compact_shots = []
+    for shot in brief.shots:
+        # Keep key action + hand cue concise for fast Xiaohongshu scanning
+        raw_tip = f"{shot.pose_action}，{shot.hand_placement}" if shot.hand_placement else shot.pose_action
+        raw_tip = re.sub(r"[。；]+", "，", raw_tip)
+        compact_shots.append(
+            {
+                "index": shot.index,
+                "title": shot.title,
+                "framing": shot.framing,
+                "short_tip": _trim_sentence(raw_tip, shot_limit),
+            }
+        )
+    return {
+        "title": brief.title,
+        "flirty_line": flirty_line,
+        "intro_short": _trim_sentence(brief.intro_hook, 60),
+        "prep_location": _trim_sentence(brief.prep.location, prep_limit),
+        "prep_styling": _trim_sentence(brief.prep.styling, prep_limit + 12),
+        "prep_props": _trim_sentence(brief.prep.props, prep_limit),
+        "prep_lighting": _trim_sentence(brief.prep.lighting, 34),
+        "shots": compact_shots,
+        "tips_short": _trim_sentence(brief.shooting_tips, tips_limit),
+        "outro_cta": brief.outro_cta,
+        "tags": brief.tags[:6],
     }
 
 
@@ -77,6 +122,17 @@ def render_wechat_article_markdown(brief: ShotBrief, templates_dir: Path = DEFAU
     return _jinja_env(templates_dir).get_template("wechat-article.md.j2").render(**_brief_context(brief))
 
 
-def render_xiaohongshu_markdown(brief: ShotBrief, templates_dir: Path = DEFAULT_TEMPLATES_DIR) -> str:
-    """Render Xiaohongshu (小红书) concise note copy."""
-    return _jinja_env(templates_dir).get_template("xiaohongshu.md.j2").render(**_brief_context(brief))
+def render_xiaohongshu_markdown(
+    brief: ShotBrief,
+    templates_dir: Path = DEFAULT_TEMPLATES_DIR,
+    *,
+    max_chars: int = XIAOHONGSHU_HARD_LIMIT,
+) -> str:
+    """Render concise Xiaohongshu (小红书) note strictly under 1000 characters."""
+    tpl = _jinja_env(templates_dir).get_template("xiaohongshu.md.j2")
+    # Progressively tighten per-section budgets if a 9-shot note ever approaches max_chars
+    for shot_lim, prep_lim, tips_lim in ((38, 44, 88), (28, 34, 65), (22, 26, 48)):
+        rendered = tpl.render(**_xhs_context(brief, shot_limit=shot_lim, prep_limit=prep_lim, tips_limit=tips_lim)).strip()
+        if len(rendered) <= max_chars:
+            return rendered + "\n"
+    return rendered[: max_chars - 1].rstrip() + "…\n"
