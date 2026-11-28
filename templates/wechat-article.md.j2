@@ -1,0 +1,43 @@
+# {{ title }}
+
+> {{ intro_hook }}
+
+今天整理了 **{{ shots | length }} 组**可直接照抄的{{ scene_short }}人像姿势与布光思路，收藏起来发给拍照搭子，周末就能直接出片。
+
+---
+
+## 一、前期准备：先把氛围搭对
+
+- **场地选择**：{{ prep.location }}
+- **穿搭与妆发**：{{ prep.styling }}
+- **借力道具**：{{ prep.props }}
+- **光线与色调参考**：
+  - 光线：{{ prep.lighting }}
+  - 风格：{{ prep.color_style }}
+
+---
+
+## 二、{{ shots | length }} 组实拍姿势逐张拆解
+
+{% for shot in shots %}
+### 姿势 {{ loop.index }}｜{{ shot.title }}（{{ shot.framing }}）
+
+![{{ shot.title }}]({{ shot.image_path }})
+
+- **动作要点**：{{ shot.pose_action }}
+- **手部放法**：{{ shot.hand_placement }}
+- **眼神与情绪**：{{ shot.gaze_and_mood }}
+- **机位建议**：{{ shot.camera_note }}
+
+{% endfor %}
+---
+
+## 三、实用拍照小 Tips
+
+{{ shooting_tips }}
+
+---
+
+{{ outro_cta }}
+
+{% for tag in tags %}`#{{ tag }}` {% endfor %}

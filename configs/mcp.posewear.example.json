@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "posewear": {
+      "command": "node",
+      "args": [
+        "<YOUR_LOCAL_PATH>/posewear/mcp/server.mjs"
+      ],
+      "env": {}
+    }
+  }
+}

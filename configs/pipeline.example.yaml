@@ -1,0 +1,56 @@
+# ShotCraft 默认自动化流水线配置
+
+project:
+  name: shotcraft
+  default_language: zh-CN
+
+shoot:
+  # 单期示范组图张数（默认每次在 6~9 张之间随机抽取，适配公众号小绿书与小红书）
+  shot_count: random
+  shot_count_min: 6
+  shot_count_max: 9
+  # 默认画幅比例（竖图 3:4 更适配公众号小绿书与小红书）
+  aspect_ratio: "3:4"
+  # 景别交替策略（保证视觉节奏，不全部雷同）
+  framing_sequence:
+    - "中景/七分身"
+    - "半身/坐姿"
+    - "近景/道具互动"
+    - "半身/窗边侧影"
+    - "正面/自然微笑"
+    - "全身/情绪收尾"
+
+posewear:
+  # 接入模式: mcp | local_index | remote_catalog
+  mode: mcp
+  # 锁定维度：同一期文章内保持一致
+  locked_categories:
+    - portrait
+    - costume
+    - hairstyle
+    - scene
+    - lighting
+  # 变化维度：每张图单独抽取
+  varying_categories:
+    - pose
+    - expression
+    - prop
+
+image_generation:
+  # 后端适配器: narra_web | openai_compatible
+  backend: narra_web
+  # 优先使用一致性更好的 gpt-image-2.5-sunburst，失败自动回退 gpt-image-2.6-sunburst
+  model: gpt-image-2.5-sunburst
+  fallback_model: gpt-image-2.6-sunburst
+  size: "auto"
+  quality: auto
+  max_retries: 2
+  concurrency: 2
+
+publishing:
+  # 默认导出的平台格式
+  targets:
+    - wechat-album
+    - wechat-article
+    - xiaohongshu
+  include_manifest: true

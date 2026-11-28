@@ -1,0 +1,59 @@
+# ShotCraft 摄影主题与技巧词库（供自动选题与提示词编译使用）
+
+lighting_moods:
+  - id: overcast_window
+    label: 阴天窗边漫射柔光
+    prompt_en: "soft overcast diffused window side light, gentle shadows, natural skin texture"
+    tips: "避开直射强光，利用窗边侧光勾勒轮廓，肤质更细腻"
+  - id: golden_hour_backlight
+    label: 日落黄金时刻逆光
+    prompt_en: "warm golden hour rim backlight, soft lens flare, glowing hair edges"
+    tips: "日落前 45 分钟拍摄，人物背光微微侧脸，发丝自带柔光轮廓"
+  - id: cafe_ambient
+    label: 咖啡馆暖调室内光
+    prompt_en: "cozy warm tungsten cafe interior lighting mixed with soft window daylight"
+    tips: "靠窗座位坐 45 度侧身，利用冷暖光对比制造电影感"
+  - id: blue_hour_street
+    label: 蓝调时刻街头霓虹
+    prompt_en: "twilight blue hour ambient sky with subtle warm streetlamp bokeh"
+    tips: "日落后 20 分钟蓝调窗口期，大光圈虚化路灯成奶油光斑"
+
+persona_styles:
+  - id: cool_elegant
+    label: 御姐清冷风
+    color_grading: "低饱和冷调、微青灰暗部、保留原生肤质"
+    expression_keywords: ["安静放空", "低头垂眸", "微扬下巴淡然侧望", "温柔浅笑"]
+  - id: japanese_film
+    label: 日系清透胶片风
+    color_grading: "清透青蓝高光、低反差柔和阴影、细腻胶片颗粒"
+    expression_keywords: ["不经意回眸", "迎风闭眼浅笑", "托腮放空", "自然看镜头"]
+  - id: vintage_hk
+    label: 复古港风情绪感
+    color_grading: "暖黄高光、浓郁绿调暗部、微柔焦胶片质感"
+    expression_keywords: ["慵懒倚靠", "抬手拨发", "迷离侧眸", "若有所思"]
+  - id: minimalist_daily
+    label: 松弛感日常街拍
+    color_grading: "自然还原中性色调、通透肤色、轻度胶片对比"
+    expression_keywords: ["边走边笑", "自然低头整理衣角", "举杯轻笑", "随性抓拍"]
+
+framing_types:
+  - id: full_body
+    label: 全身照
+    focal_hint: "35mm–50mm，脚底贴近画面下沿、头顶留白 1/4 更显高"
+  - id: three_quarter
+    label: 七分身（膝上）
+    focal_hint: "50mm，避开关节硬裁切，兼顾穿搭比例与环境层次"
+  - id: half_body
+    label: 半身中景
+    focal_hint: "50mm–85mm，突出手部姿态、道具互动与情绪神态"
+  - id: close_up
+    label: 近景特写
+    focal_hint: "85mm f/1.8，柔和虚化杂乱背景，聚焦眼神光与微表情"
+
+hand_props:
+  - "透明玻璃杯 / 冰美式"
+  - "小号手提包 / 托特包"
+  - "杂志 / 书本"
+  - "透明雨伞"
+  - "相机 / 墨镜"
+  - "环境借力（窗框、桌沿、椅背、栏杆、发丝）"

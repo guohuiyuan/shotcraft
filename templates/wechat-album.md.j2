@@ -1,0 +1,33 @@
+# {{ title }}
+
+{{ intro_hook }}
+
+整理 {{ shots | length }} 组超好复刻的{{ scene_short }}实拍姿势，直接转发给你的拍照搭子，普通人也能拍出{{ mood_phrase }}🤍
+
+一、前期简单准备📝
+1⃣️场地
+{{ prep.location }}
+2⃣️穿搭与妆容发型
+{{ prep.styling }}
+3⃣️道具
+{{ prep.props }}
+4⃣️设备参数参考
+光线：{{ prep.lighting }}
+风格：{{ prep.color_style }}
+
+二、拍照小心得📸
+{{ pose_walkthrough_paragraph }}
+
+三、拍照小tips💡
+{{ shooting_tips }}
+
+{{ outro_cta }}
+
+{% for tag in tags %}#{{ tag }} {% endfor %}
+
+---
+
+<!-- 配图发布清单（按公众号图集上传顺序排列） -->
+{% for shot in shots -%}
+- **图 {{ loop.index }}（{{ shot.framing }}）**：`{{ shot.image_path }}` — {{ shot.summary }}
+{% endfor %}

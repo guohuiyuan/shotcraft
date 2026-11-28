@@ -1,0 +1,22 @@
+{{ title }}
+
+{{ intro_hook }}
+整理了 {{ shots | length }} 组超好复刻的姿势，建议先收藏发给拍照搭子！
+
+📝 拍摄前准备
+▪ 场地：{{ prep.location }}
+▪ 穿搭妆发：{{ prep.styling }}
+▪ 道具：{{ prep.props }}
+▪ 光线调色：{{ prep.lighting }}｜{{ prep.color_style }}
+
+📸 {{ shots | length }} 组动作速记
+{% for shot in shots -%}
+{{ loop.index }}. {{ shot.title }}（{{ shot.framing }}）：{{ shot.summary }}
+{% endfor %}
+
+💡 出片小 Tips
+{{ shooting_tips }}
+
+{{ outro_cta }}
+
+{% for tag in tags %}#{{ tag }} {% endfor %}
