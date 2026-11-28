@@ -655,8 +655,69 @@ class PoseWearAdapter:
         hits = self.search(category, "", limit=1)
         return hits[0] if hits else None
 
+    def curate_poses_for_costume(
+        self,
+        costume_desc: str,
+        *,
+        topic: str = "",
+        shot_count: int = 6,
+    ) -> list[ReferenceAsset]:
+        """Select varied solo poses tailored to the garment silhouette, length, and mood."""
+        text = f"{costume_desc} {topic}".lower()
+
+        # Classify outfit silhouette & style so poses flatter the garment and avoid awkward pairings
+        if any(k in text for k in ("汉服", "古风", "古装", "旗袍", "新中式", "马面裙", "披帛", "长袍")):
+            preferred_queries = ["站姿 回头", "站姿 抚发", "站姿 对立", "坐姿 扭转", "别到耳后", "站姿 秀发", "托下巴", "手放颈间"]
+            avoid_keywords = ("开腿", "蹲", "鸭子坐", "辣妹", "猫爪", "比心", "剪刀手", "怪兽爪", "躺卧")
+        elif any(k in text for k in ("短裙", "短裤", "黑丝", "连裤袜", "丝袜", "高跟", "粗跟短靴", "包臀", "迷你")):
+            preferred_queries = ["站姿 对立", "坐姿 扭转", "站姿 越肩回眸", "别到耳后", "托下巴", "手放颈间", "站姿 撩发", "坐姿 单膝", "站姿 叉腰"]
+            avoid_keywords = ("开腿", "踮脚蹲", "蹲姿", "鸭子坐", "跪立", "躺卧", "双腿悬空")
+        elif any(k in text for k in ("西装", "风衣", "大衣", "衬衫", "通勤", "职场", "御姐", "清冷", "针织", "法式")):
+            preferred_queries = ["站姿 对立", "站姿 越肩回眸", "坐姿 扭转", "手放颈间", "别到耳后", "站姿 撩发", "托下巴", "站姿 叉腰", "侧坐"]
+            avoid_keywords = ("辣妹", "猫爪", "兔耳", "怪兽爪", "敬礼", "剪刀手", "开腿", "躺卧")
+        elif any(k in text for k in ("连衣裙", "长裙", "半身裙", "雪纺", "蕾丝", "礼服", "纱裙")):
+            preferred_queries = ["站姿 越肩回眸", "站姿 撩发", "站姿 对立", "坐姿 扭转", "别到耳后", "托下巴", "站姿 秀发", "侧坐", "手放颈间"]
+            avoid_keywords = ("开腿", "踮脚蹲", "蹲姿", "鸭子坐", "躺卧")
+        elif any(k in text for k in ("牛仔", "运动", "卫衣", "T恤", "短袖", "运动鞋", "球鞋", "街头", "甜酷", "休闲")):
+            preferred_queries = ["站姿 对立", "站姿 越肩回眸", "蹲姿 回头", "坐姿 单膝", "剪刀手", "手指取景框", "站姿 叉腰", "别到耳后", "托下巴"]
+            avoid_keywords = ("躺卧", "双腿悬空")
+        else:
+            preferred_queries = ["站姿 对立", "坐姿 扭转", "站姿 越肩回眸", "别到耳后", "托下巴", "手放颈间", "站姿 撩发", "坐姿 单膝", "站姿 叉腰"]
+            avoid_keywords = ("躺卧", "开腿", "双腿悬空")
+
+        poses: list[ReferenceAsset] = []
+        seen_ids: set[str] = set()
+
+        def _is_acceptable(candidate: ReferenceAsset) -> bool:
+            line = str(candidate.raw_meta.get("line", ""))
+            if "双人" in line or "2人" in line:
+                return False
+            label = f"{candidate.label_zh} {candidate.raw_meta.get('cat', '')}"
+            if any(bad in label for bad in avoid_keywords):
+                return False
+            return candidate.asset_id not in seen_ids
+
+        for q in preferred_queries:
+            if len(poses) >= shot_count:
+                break
+            for candidate in self.search("pose", q, limit=12):
+                if _is_acceptable(candidate):
+                    seen_ids.add(candidate.asset_id)
+                    poses.append(candidate)
+                    break
+
+        if len(poses) < shot_count:
+            for candidate in self.search("pose", "", limit=shot_count * 6):
+                if _is_acceptable(candidate):
+                    seen_ids.add(candidate.asset_id)
+                    poses.append(candidate)
+                    if len(poses) >= shot_count:
+                        break
+
+        return poses[:shot_count]
+
     def curate_shoot_pack(self, topic: str, shot_count: int = 6) -> tuple[list[ReferenceAsset], list[ReferenceAsset]]:
-        """Select 1 locked base set (portrait/costume/hair/scene/light) + N varied poses for a topic."""
+        """Select 1 locked base set (portrait/costume/hair/scene/light) + N outfit-matched varied poses."""
         t = topic.lower()
 
         # Heuristic keyword mapping from Chinese/English photography topic to PoseWear catalogs
@@ -691,6 +752,7 @@ class PoseWearAdapter:
             light_queries = ["夜", "蓝调"]
 
         locked: list[ReferenceAsset] = []
+        costume_desc = ""
         for cat, queries in (
             ("portrait", portrait_queries),
             ("costume", costume_queries),
@@ -701,36 +763,11 @@ class PoseWearAdapter:
             picked = self._pick_first_matching(cat, queries)
             if picked:
                 locked.append(picked)
+                if cat == "costume":
+                    costume_desc = f"{picked.label_zh} {picked.prompt_zh}"
 
-        # Pick varied poses across different posture families (standing, sitting, turning, upper body)
-        pose_queries = ["站姿", "坐姿", "回头", "上半身", "倚靠", "扶", "全身"]
-        poses: list[ReferenceAsset] = []
-        seen_ids: set[str] = set()
-        for q in pose_queries:
-            if len(poses) >= shot_count:
-                break
-            for candidate in self.search("pose", q, limit=12):
-                # Skip two-person poses for solo portrait guides
-                line = str(candidate.raw_meta.get("line", ""))
-                if "双人" in line or "2人" in line:
-                    continue
-                if candidate.asset_id not in seen_ids:
-                    seen_ids.add(candidate.asset_id)
-                    poses.append(candidate)
-                    break
-
-        if len(poses) < shot_count:
-            for candidate in self.search("pose", "", limit=shot_count * 3):
-                line = str(candidate.raw_meta.get("line", ""))
-                if "双人" in line or "2人" in line:
-                    continue
-                if candidate.asset_id not in seen_ids:
-                    seen_ids.add(candidate.asset_id)
-                    poses.append(candidate)
-                    if len(poses) >= shot_count:
-                        break
-
-        return locked, poses[:shot_count]
+        poses = self.curate_poses_for_costume(costume_desc, topic=topic, shot_count=shot_count)
+        return locked, poses
 
 
 # ----------------------------------------------------------------------
