@@ -32,21 +32,45 @@ def _make_slug(topic: str) -> str:
     return f"{prefix}-{ascii_part[:24]}-{digest}" if ascii_part else f"{prefix}-shoot-{digest}"
 
 
-FLIRTY_LINE_TEMPLATES = [
-    "本来只是想拍{scene}的光影，结果快门一按，全偏心给了你。",
-    "{scene}的风和光线都刚好，但我最想留住的，是你看镜头的那一秒。",
-    "别问怎么拍出氛围感了，你在{scene}站着，连光都会忍不住往你身上靠。",
-    "听说{scene}很出片，其实不是地方好看，是你站在那里，我就移不开眼。",
-    "相机很诚实，在{scene}按了一百次快门，偏心对焦的永远只有你。",
-    "今天的{scene}有柔光、有微风，还有让人一眼心动、根本藏不住喜欢的你。",
-]
+FLIRTY_LINE_POOLS: dict[str, list[str]] = {
+    "gufeng": [
+        "师兄，刀剑无眼 小心咯～",
+        "公子，看路呀，别光顾着看我～",
+        "这局算你输了，拿什么赔我？",
+    ],
+    "cool": [
+        "放心吧，我嘎嘎保护你！",
+        "往我身后站，有我在怕什么？",
+        "别装高冷了，嘴角都压不住咯～",
+        "今天算你走运，准你多看两眼～",
+    ],
+    "cafe": [
+        "别光顾着拍了，再看咖啡都要凉咯～",
+        "喂，盯这么久，不请我喝一杯？",
+        "坐过来点，位置给你留好啦～",
+    ],
+    "default": [
+        "怎么，又被我迷住了？",
+        "别光顾着看，过来帮我拿包呀～",
+        "放心吧，我嘎嘎保护你！",
+        "今天心情不错，准你靠近一点～",
+        "喂，偷拍被我抓到了哦～",
+    ],
+}
 
 
 def generate_flirty_line(scene_short: str, mood_phrase: str = "") -> str:
-    """Generate one tasteful, scene-matched flirty headline/caption line."""
-    scene = scene_short.strip() or "窗边"
-    template = random.choice(FLIRTY_LINE_TEMPLATES)
-    return template.format(scene=scene, mood=mood_phrase)
+    """Generate a short, punchy second-person in-character hook line (no verbose scene/outfit stuffing)."""
+    text = f"{scene_short} {mood_phrase}".lower()
+    if any(k in text for k in ("古风", "仙侠", "汉服", "师兄", "侠", "唐", "宋")):
+        pool = FLIRTY_LINE_POOLS["gufeng"]
+    elif any(k in text for k in ("御姐", "清冷", "酷", "冷艳", "港风", "街头")):
+        pool = FLIRTY_LINE_POOLS["cool"]
+    elif any(k in text for k in ("咖啡", "茶", "午后", "法式", "慵懒")):
+        pool = FLIRTY_LINE_POOLS["cafe"]
+    else:
+        pool = FLIRTY_LINE_POOLS["default"]
+    return random.choice(pool)
 
 
 def create_placeholder_brief(topic: str, shot_count: int | None = None) -> ShotBrief:
